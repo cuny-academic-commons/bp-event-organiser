@@ -64,6 +64,29 @@ function bpeo_enqueue_assets() {
 }
 
 /**
+ * Enqueues accessibility fixes for Event Organiser's calendar tooltips.
+ *
+ * Event Organiser enqueues its front-end script wherever a calendar is
+ * rendered (shortcode, widget, theme template), which can be later than
+ * 'wp_enqueue_scripts'. So we check just before footer scripts are printed
+ * and load our script only when the calendar script is going to be on the page.
+ */
+function bpeo_enqueue_calendar_tooltip_fixes() {
+	if ( ! wp_script_is( 'eo_front', 'enqueued' ) ) {
+		return;
+	}
+
+	wp_enqueue_script(
+		'bpeo-calendar-tooltips',
+		BUDDYPRESS_EVENT_ORGANISER_URL . 'assets/js/calendar-tooltips.js',
+		array( 'jquery', 'eo_front' ),
+		BUDDYPRESS_EVENT_ORGANISER_VERSION,
+		true
+	);
+}
+add_action( 'wp_print_footer_scripts', 'bpeo_enqueue_calendar_tooltip_fixes', 5 );
+
+/**
  * Filters the CPT arguments for Event Organiser.
  *
  * Currently, we do not allow any admin bar items to display for EO since we
